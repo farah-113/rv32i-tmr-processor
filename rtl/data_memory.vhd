@@ -34,29 +34,35 @@ use work.rv32i_pkg.all;
 --use UNISIM.VComponents.all;
 
 entity data_memory is
-  port (
-    clk   : in  std_logic;
-    we    : in  std_logic;
-    addr  : in  std_logic_vector(31 downto 0);
-    wdata : in  std_logic_vector(31 downto 0);
-    rdata : out std_logic_vector(31 downto 0)
-  );
+    port (
+        clk   : in std_logic;
+        we    : in std_logic;
+        addr  : in std_logic_vector(31 downto 0);
+        wdata : in std_logic_vector(31 downto 0);
+        rdata : out std_logic_vector(31 downto 0);
+        rst   : in std_logic := '0'
+    );
 end entity data_memory;
 
 architecture behavioural of data_memory is
-  type tRAM is array (0 to 255) of std_logic_vector(31 downto 0);
-  signal RAM : tRAM := (others => (others => '0'));
+
+    type tRAM is array (0 to 255)
+        of std_logic_vector(31 downto 0);
+
+    signal RAM : tRAM := (others => (others => '0'));
+
 begin
 
-  process (clk)
-  begin
-    if rising_edge(clk) then
-      if we = '1' then
-        RAM(conv_integer(addr(9 downto 2))) <= wdata;
-      end if;
-    end if;
-  end process;
-
-  rdata <= RAM(conv_integer(addr(9 downto 2)));
+        process(clk)
+    begin
+        if rising_edge(clk) then
+            if rst = '1' then
+                RAM <= (others => (others => '0'));
+            elsif we = '1' then
+                RAM(conv_integer(addr(9 downto 2))) <= wdata;
+            end if;
+        end if;
+    end process;
+    rdata <= RAM(conv_integer(addr(9 downto 2)));
 
 end behavioural;
